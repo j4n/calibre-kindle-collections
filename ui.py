@@ -10,10 +10,8 @@ __docformat__ = 'restructuredtext en'
 # Main menu
 #####################################################################
 
-try:
-    from PyQt5.Qt import QMenu, QToolButton, QIcon
-except:
-    from PyQt4.Qt import QMenu, QToolButton, QIcon
+from PyQt6.QtWidgets import QMenu, QToolButton
+from PyQt6.QtGui import QIcon
 
 from calibre.gui2.actions import InterfaceAction
 from calibre.gui2.device import device_signals
@@ -103,9 +101,9 @@ class InterfacePlugin(InterfaceAction):
         # Setup the actions for the icon/menu
         if click_action ==  cfg.MENU_DEFAULT:
             self.qaction.setToolTip(PLUGIN_NAME)
-            self.popup_type = QToolButton.InstantPopup
+            self.popup_type = QToolButton.ToolButtonPopupMode.InstantPopup
         else:
-            self.popup_type = QToolButton.MenuButtonPopup
+            self.popup_type = QToolButton.ToolButtonPopupMode.MenuButtonPopup
             if click_action ==  cfg.MENU_CREATE:
                 self.qaction.triggered.connect(self.create_kindle_collections)
                 self.qaction.setToolTip(PLUGIN_NAME + ': Create collections')

@@ -13,18 +13,14 @@ __docformat__ = 'restructuredtext en'
 import os, re
 from functools import partial
 
-try:
-    from PyQt5 import Qt as QtGui
-    from PyQt5.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QFormLayout, QTableWidget, QTableWidgetItem, \
-                         QAbstractItemView, QComboBox, QMenu, QToolButton, QIcon, \
-                         QCheckBox
-except:
-    from PyQt4 import QtGui
-    from PyQt4.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QFormLayout, QTableWidget, QTableWidgetItem, \
-                         QAbstractItemView, QComboBox, QMenu, QToolButton, QIcon, \
-                         QCheckBox
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QFormLayout,
+    QTableWidget, QTableWidgetItem, QAbstractItemView, QComboBox,
+    QMenu, QToolButton, QCheckBox
+)
+from PyQt6.QtGui import QIcon
+from PyQt6 import QtGui
 
 import calibre_plugins.kindle_collections.messages as msg
 import calibre_plugins.kindle_collections.calibre_info as calibre_info

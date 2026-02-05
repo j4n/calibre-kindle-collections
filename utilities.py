@@ -14,12 +14,10 @@ __docformat__ = 'restructuredtext en'
 
 import re, time, os, sys
 
-try:
-    from PyQt5 import Qt as QtGui
-    from PyQt5.Qt import Qt, QComboBox, QCheckBox, QTableWidgetItem, QDialog, QPixmap, QIcon
-except:
-    from PyQt4 import QtGui
-    from PyQt4.Qt import Qt, QComboBox, QCheckBox, QTableWidgetItem, QDialog, QPixmap, QIcon
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QComboBox, QCheckBox, QTableWidgetItem, QDialog
+from PyQt6.QtGui import QPixmap, QIcon
+from PyQt6 import QtGui
 
 from calibre.gui2 import gprefs
 from calibre.utils.config import config_dir
@@ -235,23 +233,23 @@ class CheckableBoxWidgetItem(QCheckBox):
         QCheckBox.__init__(self, text)
         self.setToolTip(tooltip)
         if checked:
-            self.setCheckState(Qt.Checked)
+            self.setCheckState(Qt.CheckState.Checked)
         else:
-            self.setCheckState(Qt.Unchecked)
+            self.setCheckState(Qt.CheckState.Unchecked)
 
 # Define a checkbox field in the table
 class CheckableTableWidgetItem(QTableWidgetItem):
 
     def __init__(self, checked):
         QTableWidgetItem.__init__(self, '')
-        self.setFlags(Qt.ItemFlags(Qt.ItemIsSelectable | Qt.ItemIsUserCheckable | Qt.ItemIsEnabled ))
+        self.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
         if checked:
-            self.setCheckState(Qt.Checked)
+            self.setCheckState(Qt.CheckState.Checked)
         else:
-            self.setCheckState(Qt.Unchecked)
+            self.setCheckState(Qt.CheckState.Unchecked)
 
 class ReadOnlyTableWidgetItem(QTableWidgetItem):
     def __init__(self, text):
-        QTableWidgetItem.__init__(self, text, QtGui.QTableWidgetItem.UserType)
-        self.setFlags(Qt.ItemIsSelectable|Qt.ItemIsEnabled)
+        QTableWidgetItem.__init__(self, text, 1000)  # UserType = 1000 in Qt6
+        self.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
 
