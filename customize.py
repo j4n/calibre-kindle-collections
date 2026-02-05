@@ -15,36 +15,17 @@ __docformat__ = 'restructuredtext en'
 import os, re
 from functools import partial
 
-# PyQt5/PyQt4 QVariant conversion handling... (cf. http://www.mobileread.com/forums/showthread.php?t=242223)
-try:
-    from calibre.gui2 import QVariant
-    del QVariant
-except ImportError:
-    is_qt4 = False
-    convert_qvariant = lambda x: x
-else:
-    is_qt4 = True
+# Qt6: No QVariant, native Python types
+convert_qvariant = lambda x: x
+is_qt4 = False
 
-    def convert_qvariant(x):
-        vt = x.type()
-        if vt == x.String:
-            return six.text_type(x.toString())
-        if vt == x.List:
-            return [convert_qvariant(i) for i in x.toList()]
-        return x.toPyObject()
-
-try:
-    from PyQt5 import Qt as QtGui
-    from PyQt5.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QFormLayout, QTableWidget, QTableWidgetItem, QFrame, \
-                         QAbstractItemView, QComboBox, QMenu, QToolButton, QCheckBox, QGridLayout, \
-                         QVariant
-except:
-    from PyQt4 import QtGui
-    from PyQt4.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QFormLayout, QTableWidget, QTableWidgetItem, QFrame, \
-                         QAbstractItemView, QComboBox, QMenu, QToolButton, QCheckBox, QGridLayout, \
-                         QVariant
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QFormLayout,
+    QTableWidget, QTableWidgetItem, QFrame, QAbstractItemView,
+    QComboBox, QMenu, QToolButton, QCheckBox, QGridLayout
+)
+from PyQt6 import QtGui
 
 from calibre.gui2 import question_dialog, info_dialog
 
@@ -107,7 +88,7 @@ class ConfigWidget(QWidget):
         heading_label.setToolTip('Use this form to customize exactly which collections to create on your Kindle from Calibre.<P>For example, try setting the Action for the "Series" entry to "Create" and then running Preview.<P>When entering words/patterns be aware that<BR>there are some special pattern characters that need to be preceded by "\\"<BR>to use them as normal characters (e.g. "\\[" - without quotes): | [ ] . + ? * ^ $')
 
         # Add a reset button
-        reset_button = QtGui.QToolButton(self)
+        reset_button = QToolButton(self)
         reset_button.setToolTip('Reset to defaults')
         reset_button.setIcon(get_icon('clear_left.png'))
         reset_button.clicked.connect(partial(self.reset_to_defaults, self))
@@ -167,7 +148,7 @@ class ConfigWidget(QWidget):
         self._fast_reboot = CheckableBoxWidgetItem(cfg.config_settings['fast_reboot'], 'Trigger fast reboot on USB unplug if hacks are installed','Requires the Fonts or Screensavers hack to be installed on the Kindle. Disabled on Touch devices, where it serves no purpose.')
         # Disable this on Kindle Touch/PaperWhite, it makes no sense there.
         if cfg.config_settings['kindle_model_version'] >= 5000:
-            self._fast_reboot.setCheckState(Qt.Unchecked)
+            self._fast_reboot.setCheckState(Qt.CheckState.Unchecked)
             self._fast_reboot.setDisabled(True)
 
         # Reset collection times checkbox
@@ -177,14 +158,14 @@ class ConfigWidget(QWidget):
         self._ignore_json_db = CheckableBoxWidgetItem(cfg.config_settings['ignore_json_db'], 'Ignore exported collections database','If unchecked, you\'ll probably want to have a recent export done from Collections Manager or LibrarianSync, because the plugin will use it.<P>If it\'s not in sync with the actual Touch/PaperWhite database, you may lose items in Kindle only collections (especially if \'Preserve existing Kindle-only collections\' is enabled).')
         # Disable it on non-Touch/PaperWhite Kindles...
         if cfg.config_settings['kindle_model_version'] < 5000:
-            self._ignore_json_db.setCheckState(Qt.Unchecked)
+            self._ignore_json_db.setCheckState(Qt.CheckState.Unchecked)
             self._ignore_json_db.setDisabled(True)
 
         # Only generate a json db of collections created/updated since the last time (Kindle Touch/PaperWhite only, grey it out on other models)
         self._diff_db_only = CheckableBoxWidgetItem(cfg.config_settings['diff_db_only'], 'Only generate data for created/updated collections','When this is checked, we will only populate the json db with collections that have been updated or created since the last plugin run.<P>Since Collections Manager never deletes a collection, and always rebuild a modified collection from scratch, this will save time during the import.<P>Collections Manager won\'t have to iterate over collections that didn\'t change, thus avoiding a potentially huge waste of time for large libraries.<P>Note that while this works with LibrarianSync too, it\'s completely redundant there, since LS does its own optimisation to avoid doing unnecessary work ;).')
         # Disable it on non-Touch/PaperWhite Kindles...
         if cfg.config_settings['kindle_model_version'] < 5000:
-            self._diff_db_only.setCheckState(Qt.Unchecked)
+            self._diff_db_only.setCheckState(Qt.CheckState.Unchecked)
             self._diff_db_only.setDisabled(True)
 
         # Kindle model selection
@@ -196,7 +177,7 @@ class ConfigWidget(QWidget):
         # Populate
         kindle_list = [("Auto-detect", -1), ("Unknown", 0), ("Kindle 1", 1000), ("Kindle 2/DX/DXG", 2000), ("Kindle 3", 3000), ("Kindle 4", 4000), ("Kindle Touch", 5000), ("Kindle PaperWhite", 5020), ("Kindle PaperWhite 2", 5040), ("Kindle Basic", 5060), ("Kindle Voyage", 5050), ("Kindle PaperWhite 3", 5061), ("Kindle Oasis", 5071), ("Kindle Basic 2", 5081), ("Kindle Oasis 2", 5090), ("Kindle PaperWhite 4", 5100), ("Kindle Basic 3", 5110), ("Kindle Oasis 3", 5120)]
         for i in kindle_list:
-            self._kindle_model.addItem(i[0], QVariant(i[1]))
+            self._kindle_model.addItem(i[0], i[1])
         # Catch the state changes to launch the auto-detect logic...
         self._kindle_model.currentIndexChanged.connect(self.kindle_model_changed)
         # Restore current settings.
@@ -376,16 +357,16 @@ class ConfigWidget(QWidget):
         elif convert_qvariant(self._kindle_model.itemData(idx)) >= 5000:
             # We have a Touch or a PaperWhite, enable the Collections Manager/LibrarianSync stuff, and disable the Kindle Hacks autoreboot stuff
             self._fast_reboot.setDisabled(True)
-            self._fast_reboot.setCheckState(Qt.Unchecked)
+            self._fast_reboot.setCheckState(Qt.CheckState.Unchecked)
             self._ignore_json_db.setDisabled(False)
             self._diff_db_only.setDisabled(False)
         else:
             # We have a legacy device, disable the Collections Manager/LibrarianSync stuff, and enable the Kindle Hacks autoreboot stuff
             self._fast_reboot.setDisabled(False)
             self._ignore_json_db.setDisabled(True)
-            self._ignore_json_db.setCheckState(Qt.Unchecked)
+            self._ignore_json_db.setCheckState(Qt.CheckState.Unchecked)
             self._diff_db_only.setDisabled(True)
-            self._diff_db_only.setCheckState(Qt.Unchecked)
+            self._diff_db_only.setCheckState(Qt.CheckState.Unchecked)
 
     # Called by Calibre before save_settings
     def validate(self):

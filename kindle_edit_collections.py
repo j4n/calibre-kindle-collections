@@ -14,16 +14,13 @@ __docformat__ = 'restructuredtext en'
 
 from functools import partial
 
-try:
-    from PyQt5 import Qt as QtGui
-    from PyQt5.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QTableWidget, QTableWidgetItem, \
-                         QAbstractItemView, QToolButton, QDialog, QDialogButtonBox
-except:
-    from PyQt4 import QtGui
-    from PyQt4.Qt import Qt, QWidget, QVBoxLayout, QHBoxLayout, QLabel,  \
-                         QLineEdit, QTableWidget, QTableWidgetItem, \
-                         QAbstractItemView, QToolButton, QDialog, QDialogButtonBox
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
+    QTableWidget, QTableWidgetItem, QAbstractItemView,
+    QToolButton, QDialog, QDialogButtonBox
+)
+from PyQt6 import QtGui
 
 from calibre.gui2 import error_dialog
 
@@ -156,7 +153,7 @@ class KindleEditDialog(SizePersistedDialog):
         self.edit_w.collection_combo.currentIndexChanged.connect(partial(self.collection_combo_index_changed, self.edit_w.collection_combo))
 
         # Add a delete button
-        button = QtGui.QToolButton(self.edit_w)
+        button = QToolButton(self.edit_w)
         button.setToolTip('Delete the collection name listed to the left')
         button.setIcon(get_icon('minus.png'))
         button_layout.addWidget(button)
@@ -171,14 +168,14 @@ class KindleEditDialog(SizePersistedDialog):
         self.edit_w._new_name_ledit.setMinimumSize(200,20)
 
         # Add an add button
-        button = QtGui.QToolButton(self.edit_w)
+        button = QToolButton(self.edit_w)
         button.setToolTip('Create a new collection using the name in the edit box')
         button.setIcon(get_icon('plus.png'))
         button_layout.addWidget(button)
         button.clicked.connect(partial(self.add_collection, self.edit_w))
 
         # Add a rename button
-        button = QtGui.QToolButton(self.edit_w)
+        button = QToolButton(self.edit_w)
         button.setToolTip('Rename collection to the name in the edit box')
         button.setIcon(get_icon('edit-redo.png'))
         button_layout.addWidget(button)
@@ -205,14 +202,14 @@ class KindleEditDialog(SizePersistedDialog):
         table_layout.addLayout(side_layout)
 
         # Add button to add selected books to collection
-        button = QtGui.QToolButton(self.edit_w)
+        button = QToolButton(self.edit_w)
         button.setToolTip('Add selected books to collection')
         button.setIcon(get_icon('plus.png'))
         button.clicked.connect(partial(self.add_selected_books_to_collection, self.edit_w))
         side_layout.addWidget(button)
 
         # Add button to remove selected books from collection
-        button = QtGui.QToolButton(self.edit_w)
+        button = QToolButton(self.edit_w)
         button.setToolTip('Remove selected books from collection')
         button.setIcon(get_icon('minus.png'))
         button.clicked.connect(partial(self.remove_selected_books_from_collection, self.edit_w))
@@ -437,10 +434,10 @@ class KindleEditDialog(SizePersistedDialog):
         #debug_print('\nCell clicked: %s, %s' % (row, col))
 
         if self.collection == '':
-            self.edit_w._table.item(row, COL_INCLUDE).setCheckState(Qt.Unchecked)
+            self.edit_w._table.item(row, COL_INCLUDE).setCheckState(Qt.CheckState.Unchecked)
         elif col == COL_INCLUDE:
             old_state = self.edit_w._table.include_state[row]
-            new_state = self.edit_w._table.item(row, COL_INCLUDE).checkState() == Qt.Checked
+            new_state = self.edit_w._table.item(row, COL_INCLUDE).checkState() == Qt.CheckState.Checked
             self.edit_w._table.include_state[row] = new_state
             #debug_print('Old/New Include State: %s, %s' % (old_state, new_state))
             if old_state != new_state:
@@ -463,7 +460,7 @@ class KindleEditDialog(SizePersistedDialog):
                     self.set_row_include(row, False)
 
     def set_row_include(self, row, checked):
-        check_state = Qt.Checked if checked else Qt.Unchecked
+        check_state = Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
         self.edit_w._table.item(row, COL_INCLUDE).setCheckState(check_state)
         self.add_remove_clicked_book(row)
 
@@ -473,7 +470,7 @@ class KindleEditDialog(SizePersistedDialog):
         name = self.book_details[book_code]['title']
 
         # Change count and collection list - but not sort order (confusing to user, extra work)
-        if self.edit_w._table.item(row, COL_INCLUDE).checkState() == Qt.Checked:
+        if self.edit_w._table.item(row, COL_INCLUDE).checkState() == Qt.CheckState.Checked:
             #debug_print('Checked so add "%s" to collection "%s"' % (name, self.collection))
             kindle_collections.kc.add_book(self.collection, book_code)
             self.add_collection_to_book(book_code, self.collection, row)
@@ -612,7 +609,7 @@ class EditTableWidget(QTableWidget):
     def convert_row_to_data(self, row):
         # Blank data since we'll populate it with specific data, leave spaces in prefix
         data = {}
-        data['include'] = self.item(row, self.pos('include')).checkState() == Qt.Checked
+        data['include'] = self.item(row, self.pos('include')).checkState() == Qt.CheckState.Checked
         # Don't care about the other data as its read-only
         return data
 
